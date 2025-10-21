@@ -1,0 +1,271 @@
+﻿@model NewsManagementViewModel
+@using System.Collections.Generic
+@{
+    ViewData["Title"] = "Manage News Articles";
+    var openModal = ViewData["OpenModal"] as string;
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h1 class="h3 mb-0">Manage News Articles</h1>
+    </div>
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createModal">Create news</button>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-lg-4 col-md-6">
+                <label class="form-label" for="keyword">Keyword</label>
+                <input id="keyword" class="form-control" name="Keyword" value="@Model.Filter.Keyword" placeholder="Search by title or headline" />
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <label class="form-label" for="category">Category</label>
+                <select id="category" class="form-select" name="CategoryId">
+                    <option value="">All categories</option>
+                    @foreach (var option in Model.CategoryOptions)
+                    {
+                        <option value="@option.Value" selected="@(Model.Filter.CategoryId?.ToString() == option.Value ? "selected" : null)">@option.Text</option>
+                    }
+                </select>
+            </div>
+            <div class="col-lg-2 col-md-4">
+                <label class="form-label" for="status">Status</label>
+                <select id="status" class="form-select" name="Status">
+                    <option value="">All</option>
+                    <option value="true" selected="@(Model.Filter.Status == true ? "selected" : null)">Active</option>
+                    <option value="false" selected="@(Model.Filter.Status == false ? "selected" : null)">Inactive</option>
+                </select>
+            </div>
+            <div class="col-lg-3 col-md-8 text-end">
+                <button type="submit" class="btn btn-primary me-2">Apply filters</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Reset</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width: 90px;">ID</th>
+                        <th>Title</th>
+                        <th style="width: 160px;">Category</th>
+                        <th style="width: 180px;">Tags</th>
+                        <th style="width: 120px;">Status</th>
+                        <th style="width: 140px;">Created</th>
+                        <th style="width: 160px;">Author</th>
+                        <th style="width: 150px;" class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Items.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="8" class="text-center py-4 text-muted">No news articles matched your filters.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        foreach (var item in Model.Items)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@item.NewsArticleId</td>
+                                <td>
+                                    <div class="fw-semibold">@item.Headline</div>
+                                    @if (!string.IsNullOrWhiteSpace(item.NewsTitle))
+                                    {
+                                        <div class="text-muted small">@item.NewsTitle</div>
+                                    }
+                                </td>
+                                <td>@item.CategoryName</td>
+                                <td>
+                                    @foreach (var tag in item.Tags)
+                                    {
+                                        <span class="badge rounded-pill text-bg-light border text-dark me-1">@tag</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (item.NewsStatus == true)
+                                    {
+                                        <span class="badge bg-success-subtle text-success fw-semibold px-3">Active</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary-subtle text-secondary fw-semibold px-3">Inactive</span>
+                                    }
+                                </td>
+                                <td>@item.CreatedDate?.ToString("dd MMM yyyy")</td>
+                                <td>@item.CreatedBy</td>
+                                <td class="text-end">
+                                    <button class="btn btn-outline-secondary btn-sm me-1" data-bs-toggle="modal" data-bs-target="#editModal-@item.NewsArticleId">Edit</button>
+                                    <form asp-action="Delete" method="post" class="d-inline" onsubmit="return confirm('Delete this article?');">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@item.NewsArticleId" />
+                                        <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Create Modal -->
+<div class="modal fade" id="createModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Create news</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form asp-action="Create" method="post">
+                    @Html.AntiForgeryToken()
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label asp-for="Form.Headline" class="form-label"></label>
+                            <input asp-for="Form.Headline" class="form-control" />
+                            <span asp-validation-for="Form.Headline" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Form.NewsTitle" class="form-label"></label>
+                            <input asp-for="Form.NewsTitle" class="form-control" />
+                            <span asp-validation-for="Form.NewsTitle" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Form.CategoryId" class="form-label"></label>
+                            <select asp-for="Form.CategoryId" class="form-select" asp-items="Model.CategoryOptions"></select>
+                            <span asp-validation-for="Form.CategoryId" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Form.NewsSource" class="form-label"></label>
+                            <input asp-for="Form.NewsSource" class="form-control" />
+                            <span asp-validation-for="Form.NewsSource" class="text-danger"></span>
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="Form.NewsContent" class="form-label"></label>
+                            <textarea asp-for="Form.NewsContent" class="form-control" rows="6"></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Tags</label>
+                            <select asp-for="Form.SelectedTagIds" class="form-select" multiple size="6" asp-items="Model.TagOptions"></select>
+                            <span asp-validation-for="Form.SelectedTagIds" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6 d-flex align-items-center">
+                            <div class="form-check form-switch">
+                                <input asp-for="Form.NewsStatus" class="form-check-input" />
+                                <label class="form-check-label" asp-for="Form.NewsStatus"></label>
+                            </div>
+                        </div>
+                    </div>
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                    <div class="text-end mt-3">
+                        <button type="submit" class="btn btn-primary">Save article</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@foreach (var item in Model.Items)
+{
+    var modalId = $"editModal-{item.NewsArticleId}";
+    var isEditingTarget = Model.Form.NewsArticleId == item.NewsArticleId;
+    var selectedCategoryId = isEditingTarget ? Model.Form.CategoryId : (item.CategoryId ?? 0);
+    var selectedTags = isEditingTarget ? (Model.Form.SelectedTagIds ?? new List<int>()) : item.TagIds;
+    var statusValue = isEditingTarget ? Model.Form.NewsStatus : (item.NewsStatus ?? true);
+    var newsSource = isEditingTarget ? Model.Form.NewsSource : item.NewsSource;
+    var newsContent = isEditingTarget ? Model.Form.NewsContent : item.NewsContent;
+    var headline = isEditingTarget ? Model.Form.Headline : item.Headline;
+    var newsTitle = isEditingTarget ? Model.Form.NewsTitle : item.NewsTitle;
+<div class="modal fade" id="@modalId" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Edit news</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form asp-action="Edit" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="NewsArticleId" value="@item.NewsArticleId" />
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label" for="Headline-@item.NewsArticleId">Title</label>
+                            <input class="form-control" id="Headline-@item.NewsArticleId" name="Headline" value="@headline" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="NewsTitle-@item.NewsArticleId">Sub title</label>
+                            <input class="form-control" id="NewsTitle-@item.NewsArticleId" name="NewsTitle" value="@newsTitle" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="Category-@item.NewsArticleId">Category</label>
+                            <select class="form-select" id="Category-@item.NewsArticleId" name="CategoryId">
+                                @foreach (var option in Model.CategoryOptions)
+                                {
+                                    <option value="@option.Value" selected="@(option.Value == selectedCategoryId.ToString() ? "selected" : null)">@option.Text</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="Source-@item.NewsArticleId">Source</label>
+                            <input class="form-control" id="Source-@item.NewsArticleId" name="NewsSource" value="@newsSource" />
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="Content-@item.NewsArticleId">Content</label>
+                            <textarea class="form-control" id="Content-@item.NewsArticleId" name="NewsContent" rows="6">@newsContent</textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="Tags-@item.NewsArticleId">Tags</label>
+                            <select class="form-select" id="Tags-@item.NewsArticleId" name="SelectedTagIds" multiple size="6">
+                                @foreach (var option in Model.TagOptions)
+                                {
+                                    var optionValue = option.Value ?? "0";
+                                    var isSelected = int.TryParse(optionValue, out var tagId) && selectedTags.Contains(tagId);
+                                    <option value="@option.Value" selected="@(isSelected ? "selected" : null)">@option.Text</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-6 d-flex align-items-center">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" id="Status-@item.NewsArticleId" name="NewsStatus" type="checkbox" value="true" @(statusValue ? "checked" : null) />
+                                <label class="form-check-label" for="Status-@item.NewsArticleId">Active</label>
+                                <input type="hidden" name="NewsStatus" value="false" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-end mt-3">
+                        <button type="submit" class="btn btn-primary">Save changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+}
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (() => {
+            const modalToOpen = '@openModal';
+            if (modalToOpen) {
+                const target = document.getElementById(modalToOpen);
+                if (target) {
+                    const modal = new bootstrap.Modal(target);
+                    modal.show();
+                }
+            }
+        })();
+    </script>
+}
+
+
+
+

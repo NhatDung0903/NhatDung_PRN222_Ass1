@@ -1,0 +1,181 @@
+﻿@model AccountManagementViewModel
+@{
+    ViewData["Title"] = "Manage Accounts";
+    var openModal = ViewData["OpenModal"] as string;
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Manage Accounts</h2>
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createModal">Add account</button>
+</div>
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label">Keyword</label>
+                <input class="form-control" name="Keyword" value="@Model.Filter.Keyword" placeholder="Full name or email" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Role</label>
+                <select class="form-select" name="Role">
+                    @foreach (var option in Model.RoleOptions)
+                    {
+                        <option value="@option.Value" selected="@(Model.Filter.Role?.ToString() == option.Value ? "selected" : null)">@option.Text</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3 d-flex align-items-end">
+                <button type="submit" class="btn btn-outline-primary me-2">Apply</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Reset</a>
+            </div>
+        </form>
+    </div>
+</div>
+<div class="table-responsive">
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Full name</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th class="text-end">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Items.Count == 0)
+            {
+                <tr>
+                    <td colspan="5" class="text-center text-muted">No accounts found.</td>
+                </tr>
+            }
+            else
+            {
+                var index = 1;
+                foreach (var item in Model.Items)
+                {
+                    <tr>
+                        <td>@index</td>
+                        <td>@item.Name</td>
+                        <td>@item.Email</td>
+                        <td>@item.RoleName</td>
+                        <td class="text-end">
+                            <button class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#editModal-@item.AccountId">Edit</button>
+                            <form asp-action="Delete" method="post" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this account?');">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@item.AccountId" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    index++;
+                }
+            }
+        </tbody>
+    </table>
+</div>
+
+<div class="modal fade" id="createModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Add account</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form asp-action="Create" method="post" id="createForm">
+                    @Html.AntiForgeryToken()
+                    <div class="mb-3">
+                        <label asp-for="Form.AccountName" class="form-label"></label>
+                        <input asp-for="Form.AccountName" class="form-control" />
+                        <span asp-validation-for="Form.AccountName" class="text-danger"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="Form.AccountEmail" class="form-label"></label>
+                        <input asp-for="Form.AccountEmail" class="form-control" />
+                        <span asp-validation-for="Form.AccountEmail" class="text-danger"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="Form.AccountRole" class="form-label"></label>
+                        <select asp-for="Form.AccountRole" class="form-select">
+                            <option value="1">Staff</option>
+                            <option value="2">Lecturer</option>
+                        </select>
+                        <span asp-validation-for="Form.AccountRole" class="text-danger"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="Form.AccountPassword" class="form-label"></label>
+                        <input asp-for="Form.AccountPassword" class="form-control" />
+                        <span asp-validation-for="Form.AccountPassword" class="text-danger"></span>
+                    </div>
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                    <div class="text-end">
+                        <button type="submit" class="btn btn-primary">Save</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@foreach (var account in Model.Items)
+{
+    var modalId = $"editModal-{account.AccountId}";
+    var editing = Model.Form.AccountId == account.AccountId;
+    var nameValue = editing ? Model.Form.AccountName : account.Name;
+    var emailValue = editing ? Model.Form.AccountEmail : account.Email;
+    var roleValue = editing ? Model.Form.AccountRole : (account.Role ?? 1);
+<div class="modal fade" id="@modalId" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Edit account</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form asp-action="Edit" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="AccountId" value="@account.AccountId" />
+                    <div class="mb-3">
+                        <label class="form-label" for="Name-@account.AccountId">Full name</label>
+                        <input class="form-control" id="Name-@account.AccountId" name="AccountName" value="@nameValue" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="Email-@account.AccountId">Email</label>
+                        <input class="form-control" id="Email-@account.AccountId" name="AccountEmail" value="@emailValue" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="Role-@account.AccountId">Role</label>
+                        <select class="form-select" id="Role-@account.AccountId" name="AccountRole">
+                            <option value="1" selected="@(roleValue == 1 ? "selected" : null)">Staff</option>
+                            <option value="2" selected="@(roleValue == 2 ? "selected" : null)">Lecturer</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="Password-@account.AccountId">New password (optional)</label>
+                        <input class="form-control" id="Password-@account.AccountId" name="AccountPassword" type="password" />
+                    </div>
+                    <div class="text-end">
+                        <button type="submit" class="btn btn-primary">Save</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            const modalToOpen = '@openModal';
+            if (modalToOpen) {
+                const target = document.getElementById(modalToOpen);
+                if (target) {
+                    const modal = new bootstrap.Modal(target);
+                    modal.show();
+                }
+            }
+        })();
+    </script>
+}

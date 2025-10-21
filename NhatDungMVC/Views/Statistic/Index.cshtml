@@ -1,0 +1,58 @@
+﻿@model StatisticViewModel
+@{
+    ViewData["Title"] = "News statistics";
+}
+<h2 class="mb-3">News statistics by staff</h2>
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-3">
+                <label class="form-label">From date</label>
+                <input type="date" class="form-control" name="DateFrom" value="@(Model.Filter.DateFrom?.ToString("yyyy-MM-dd"))" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">To date</label>
+                <input type="date" class="form-control" name="DateTo" value="@(Model.Filter.DateTo?.ToString("yyyy-MM-dd"))" />
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button type="submit" class="btn btn-outline-primary w-100">View report</button>
+            </div>
+        </form>
+    </div>
+</div>
+<div class="table-responsive">
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Staff name</th>
+                <th>Email</th>
+                <th>Total articles</th>
+                <th>Latest created</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Items.Count == 0)
+            {
+                <tr>
+                    <td colspan="5" class="text-center text-muted">No data matching the selected period.</td>
+                </tr>
+            }
+            else
+            {
+                var index = 1;
+                foreach (var item in Model.Items)
+                {
+                    <tr>
+                        <td>@index</td>
+                        <td>@item.CreatorName</td>
+                        <td>@item.CreatorEmail</td>
+                        <td>@item.TotalArticles</td>
+                        <td>@item.LatestCreatedDate?.ToString("dd/MM/yyyy")</td>
+                    </tr>
+                    index++;
+                }
+            }
+        </tbody>
+    </table>
+</div>

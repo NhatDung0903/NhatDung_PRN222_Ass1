@@ -1,0 +1,35 @@
+﻿@model NewsDetailViewModel
+@{
+    ViewData["Title"] = Model.Article.Headline;
+}
+<div class="card shadow-sm">
+    <div class="card-body">
+        <h2 class="card-title">@Model.Article.Headline</h2>
+        @if (!string.IsNullOrWhiteSpace(Model.Article.NewsTitle))
+        {
+            <h5 class="card-subtitle mb-2 text-muted">@Model.Article.NewsTitle</h5>
+        }
+        <div class="mb-3 text-muted small">
+            <span class="me-3">Category: @Model.Article.Category?.CategoryName</span>
+            <span class="me-3">Author: @Model.Article.CreatedBy?.AccountName ?? Model.Article.CreatedBy?.AccountEmail</span>
+            <span>Published: @Model.Article.CreatedDate?.ToString("dd/MM/yyyy HH:mm")</span>
+        </div>
+        <div class="mb-3">
+            @if (Model.Article.NewsTags.Any())
+            {
+                foreach (var tag in Model.Article.NewsTags)
+                {
+                    <span class="badge bg-secondary me-1">@tag.Tag?.TagName</span>
+                }
+            }
+        </div>
+        <article class="mb-3" style="white-space: pre-line;">
+            @Model.Article.NewsContent
+        </article>
+        @if (!string.IsNullOrWhiteSpace(Model.Article.NewsSource))
+        {
+            <div class="text-muted">Source: @Model.Article.NewsSource</div>
+        }
+    </div>
+</div>
+<a asp-action="Index" class="btn btn-link mt-3">&laquo; Back to list</a>

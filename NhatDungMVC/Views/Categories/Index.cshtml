@@ -1,0 +1,174 @@
+﻿@model CategoryManagementViewModel
+@{
+    ViewData["Title"] = "Manage Categories";
+    var openModal = ViewData["OpenModal"] as string;
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Manage Categories</h2>
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createModal">Add category</button>
+</div>
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-5">
+                <label class="form-label">Keyword</label>
+                <input class="form-control" name="Keyword" value="@Model.Filter.Keyword" placeholder="Name or description" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Status</label>
+                <select class="form-select" name="IsActive">
+                    <option value="">All</option>
+                    <option value="true" selected="@(Model.Filter.IsActive == true ? "selected" : null)">Active</option>
+                    <option value="false" selected="@(Model.Filter.IsActive == false ? "selected" : null)">Inactive</option>
+                </select>
+            </div>
+            <div class="col-md-3 d-flex align-items-end">
+                <button type="submit" class="btn btn-outline-primary me-2">Apply</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Reset</a>
+            </div>
+        </form>
+    </div>
+</div>
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Name</th>
+                <th>Description</th>
+                <th>Status</th>
+                <th class="text-end">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Items.Count == 0)
+            {
+                <tr>
+                    <td colspan="5" class="text-center text-muted">No categories found.</td>
+                </tr>
+            }
+            else
+            {
+                var index = 1;
+                foreach (var category in Model.Items)
+                {
+                    <tr>
+                        <td>@index</td>
+                        <td>@category.CategoryName</td>
+                        <td>@category.CategoryDescription</td>
+                        <td>
+                            @if (category.IsActive == true)
+                            {
+                                <span class="badge bg-success-subtle text-success fw-semibold px-3">Active</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary-subtle text-secondary fw-semibold px-3">Inactive</span>
+                            }
+                        </td>
+                        <td class="text-end">
+                            <button class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#editModal-@category.CategoryId">Edit</button>
+                            <form asp-action="Delete" method="post" class="d-inline" onsubmit="return confirm('Delete this category?');">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@category.CategoryId" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    index++;
+                }
+            }
+        </tbody>
+    </table>
+</div>
+
+<div class="modal fade" id="createModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Add category</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form asp-action="Create" method="post">
+                    @Html.AntiForgeryToken()
+                    <div class="mb-3">
+                        <label asp-for="Form.CategoryName" class="form-label"></label>
+                        <input asp-for="Form.CategoryName" class="form-control" />
+                        <span asp-validation-for="Form.CategoryName" class="text-danger"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="Form.CategoryDescription" class="form-label"></label>
+                        <textarea asp-for="Form.CategoryDescription" class="form-control" rows="3"></textarea>
+                        <span asp-validation-for="Form.CategoryDescription" class="text-danger"></span>
+                    </div>
+                    <div class="form-check form-switch mb-3">
+                        <input asp-for="Form.IsActive" class="form-check-input" />
+                        <label class="form-check-label" asp-for="Form.IsActive"></label>
+                    </div>
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                    <div class="text-end">
+                        <button type="submit" class="btn btn-primary">Save</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@foreach (var category in Model.Items)
+{
+    var modalId = $"editModal-{category.CategoryId}";
+    var editing = Model.Form.CategoryId == category.CategoryId;
+    var nameValue = editing ? Model.Form.CategoryName : category.CategoryName;
+    var descriptionValue = editing ? Model.Form.CategoryDescription : category.CategoryDescription;
+    var isActiveValue = editing ? Model.Form.IsActive : (category.IsActive ?? true);
+<div class="modal fade" id="@modalId" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Edit category</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form asp-action="Edit" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="CategoryId" value="@category.CategoryId" />
+                    <div class="mb-3">
+                        <label class="form-label" for="CategoryName-@category.CategoryId">Category name</label>
+                        <input class="form-control" id="CategoryName-@category.CategoryId" name="CategoryName" value="@nameValue" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="CategoryDescription-@category.CategoryId">Description</label>
+                        <textarea class="form-control" id="CategoryDescription-@category.CategoryId" name="CategoryDescription" rows="3">@descriptionValue</textarea>
+                    </div>
+                    <div class="form-check form-switch mb-3">
+                        <input class="form-check-input" id="CategoryActive-@category.CategoryId" name="IsActive" type="checkbox" value="true" @(isActiveValue ? "checked" : null) />
+                        <label class="form-check-label" for="CategoryActive-@category.CategoryId">Active</label>
+                        <input type="hidden" name="IsActive" value="false" />
+                    </div>
+                    <div class="text-end">
+                        <button type="submit" class="btn btn-primary">Save</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            const modalToOpen = '@openModal';
+            if (modalToOpen) {
+                const target = document.getElementById(modalToOpen);
+                if (target) {
+                    const modal = new bootstrap.Modal(target);
+                    modal.show();
+                }
+            }
+        })();
+    </script>
+}

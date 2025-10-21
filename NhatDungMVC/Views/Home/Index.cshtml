@@ -1,0 +1,74 @@
+﻿@model PublicNewsViewModel
+@{
+    ViewData["Title"] = "News";
+}
+<div class="row mb-4">
+    <div class="col-lg-3">
+        <div class="card shadow-sm">
+            <div class="card-header">Search</div>
+            <div class="card-body">
+                <form method="get" asp-action="Index">
+                    <div class="mb-3">
+                        <label class="form-label">Keyword</label>
+                        <input class="form-control" name="Keyword" value="@Model.Filter.Keyword" placeholder="Search by title or content" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Category</label>
+                        <select class="form-select" name="CategoryId">
+                            <option value="">All</option>
+                            @foreach (var option in Model.CategoryOptions)
+                            {
+                                <option value="@option.Value" selected="@(Model.Filter.CategoryId?.ToString() == option.Value ? "selected" : null)">@option.Text</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">From date</label>
+                        <input type="date" class="form-control" name="DateFrom" value="@(Model.Filter.DateFrom?.ToString("yyyy-MM-dd"))" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">To date</label>
+                        <input type="date" class="form-control" name="DateTo" value="@(Model.Filter.DateTo?.ToString("yyyy-MM-dd"))" />
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <button type="submit" class="btn btn-primary">Apply</button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">Reset</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-9">
+        @if (Model.Items.Count == 0)
+        {
+            <div class="alert alert-info">No news articles found.</div>
+        }
+        else
+        {
+            foreach (var item in Model.Items)
+            {
+                <div class="card shadow-sm mb-3">
+                    <div class="card-body">
+                        <h5 class="card-title">@item.Headline</h5>
+                        @if (!string.IsNullOrWhiteSpace(item.NewsTitle))
+                        {
+                            <h6 class="card-subtitle mb-2 text-muted">@item.NewsTitle</h6>
+                        }
+                        <div class="mb-2 text-muted small">
+                            <span class="me-3">Category: @item.CategoryName</span>
+                            <span class="me-3">Author: @item.CreatedBy</span>
+                            <span>Published: @item.CreatedDate?.ToString("dd/MM/yyyy")</span>
+                        </div>
+                        <div class="mb-2">
+                            @foreach (var tag in item.Tags)
+                            {
+                                <span class="badge bg-secondary me-1">@tag</span>
+                            }
+                        </div>
+                        <a asp-action="Detail" asp-route-id="@item.NewsArticleId" class="btn btn-outline-primary btn-sm">Read more</a>
+                    </div>
+                </div>
+            }
+        }
+    </div>
+</div>

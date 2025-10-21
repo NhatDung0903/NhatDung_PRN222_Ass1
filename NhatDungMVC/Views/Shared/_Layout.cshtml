@@ -1,0 +1,121 @@
+﻿@using NhatDung.Service.Models
+@using NhatDungMVC.Infrastructure
+@{
+    var currentUser = Context.GetCurrentUser();
+    var title = ViewData["Title"] as string ?? "FUNews Management";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@title - FUNews Management</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/NhatDungMVC.styles.css" asp-append-version="true" />
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-sm navbar-light bg-light border-bottom box-shadow mb-3">
+            <div class="container-fluid">
+                <a class="navbar-brand fw-semibold" asp-controller="Home" asp-action="Index">FUNews</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar" aria-controls="mainNavbar" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="mainNavbar">
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Home" asp-action="Index">Public News</a>
+                        </li>
+                        @if (currentUser?.Role == UserRole.Admin)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Accounts" asp-action="Index">Manage Accounts</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Statistic" asp-action="Index">Statistics</a>
+                            </li>
+                        }
+                        else if (currentUser?.Role == UserRole.Staff)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="News" asp-action="Index">Manage News</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Categories" asp-action="Index">Categories</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="News" asp-action="History">My History</a>
+                            </li>
+                        }
+                        else if (currentUser?.Role == UserRole.Lecturer)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Home" asp-action="Index">News Feed</a>
+                            </li>
+                        }
+                    </ul>
+                    <ul class="navbar-nav ms-auto">
+                        @if (currentUser == null)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Auth" asp-action="Login">Login</a>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    @currentUser.DisplayName
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    @if (currentUser.AccountId.HasValue)
+                                    {
+                                        <li><a class="dropdown-item" asp-controller="Profile" asp-action="Index">Profile</a></li>
+                                    }
+                                    <li>
+                                        <form asp-controller="Auth" asp-action="Logout" method="post" class="dropdown-item">
+                                            <button type="submit" class="btn btn-link p-0 text-start">Logout</button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container">
+        @if (TempData["Success"] is string successMessage)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                @successMessage
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+        @if (TempData["Error"] is string errorMessage)
+        {
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                @errorMessage
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="border-top footer text-muted mt-auto">
+        <div class="container py-3">
+            &copy; @DateTime.Now.Year - FUNews Management
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
